@@ -45,7 +45,7 @@ services:
       BACKEND_API_URL: http://backend:4000
       BACKEND_API_KEY: ${BACKEND_API_KEY}
     ports:
-      - "3000:3000"
+      - "3001:3000"
 
 volumes:
   mysql-data:
