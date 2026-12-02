@@ -1,0 +1,45 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-12345678}
+      MYSQL_DATABASE: movie-downloader
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./MovieDownloader
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/movie-downloader
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-12345678}
+      API_SECURITY_API_KEY: ${BACKEND_API_KEY:-df43aab815252aae751d02ffbf4f2a5d9096d08847b2bd13aae0332834fe0e03}
+    volumes:
+      - movie-storage:/tmp/movie-downloader
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build: ./Downloader-Dashboard
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      BACKEND_API_URL: http://backend:4000
+      BACKEND_API_KEY: ${BACKEND_API_KEY:-df43aab815252aae751d02ffbf4f2a5d9096d08847b2bd13aae0332834fe0e03}
+    ports:
+      - "3000:3000"
+
+volumes:
+  mysql-data:
+  movie-storage:
