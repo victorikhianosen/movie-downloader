@@ -16,7 +16,8 @@ export async function GET(
         cache: "no-store",
       }
     );
-  } catch {
+  } catch (error) {
+    console.error("[download-file] backend request failed:", error);
     return NextResponse.json(
       {
         success: false,

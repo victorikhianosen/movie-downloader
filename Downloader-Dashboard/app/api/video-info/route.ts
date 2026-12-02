@@ -22,7 +22,8 @@ export async function POST(request: NextRequest) {
 
     const payload = await backendResponse.json();
     return NextResponse.json(payload, { status: backendResponse.status });
-  } catch {
+  } catch (error) {
+    console.error("[video-info] backend request failed:", error);
     return NextResponse.json(
       {
         success: false,

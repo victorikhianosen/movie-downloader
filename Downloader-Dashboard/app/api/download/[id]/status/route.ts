@@ -18,7 +18,8 @@ export async function GET(
 
     const payload = await backendResponse.json();
     return NextResponse.json(payload, { status: backendResponse.status });
-  } catch {
+  } catch (error) {
+    console.error("[download-status] backend request failed:", error);
     return NextResponse.json(
       {
         success: false,
