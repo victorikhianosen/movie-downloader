@@ -21,5 +21,5 @@ RUN apt-get update \
 
 COPY --from=build /app/target/*.jar app.jar
 
-EXPOSE 4000
+EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
